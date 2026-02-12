@@ -1,0 +1,2520 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Bantwal Bus Tracker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Kannada:wght@400;700&family=Outfit:wght@400;600&family=Roboto&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background: linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.5) 100%),
+                        url('assets/background-buses.png') center center / cover no-repeat fixed;
+            color: #333;
+        }
+        header {
+            background: linear-gradient(135deg, rgba(26, 77, 62, 0.98) 0%, rgba(21, 87, 66, 1) 100%);
+            color: #fff;
+            text-align: center;
+            padding: 32px 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+        .header-title {
+            font-family: 'Noto Sans Kannada', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 0;
+            letter-spacing: 0.02em;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+        .header-subtitle {
+            font-family: 'Roboto', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin: 8px 0 0 0;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            opacity: 0.92;
+        }
+        .search-card {
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(10px);
+            width: 90%;
+            max-width: 480px;
+            margin: 32px auto;
+            padding: 28px;
+            border-radius: 14px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.15), 0 1px 0 rgba(255,255,255,0.5) inset;
+            border: 1px solid rgba(255,255,255,0.4);
+        }
+        .search-card label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #444;
+            margin: 14px 0 6px 0;
+        }
+        .search-card label:first-of-type {
+            margin-top: 0;
+        }
+        .search-card select {
+            width: 100%;
+            padding: 12px 14px;
+            font-size: 16px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            background: #fff;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .search-card select:focus {
+            outline: none;
+            border-color: #1a4d3e;
+            box-shadow: 0 0 0 3px rgba(26, 77, 62, 0.15);
+        }
+        .search-card button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 20px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 8px;
+            border: none;
+            background: linear-gradient(180deg, #1a4d3e 0%, #165a47 100%);
+            color: #fff;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(26, 77, 62, 0.35);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .search-card button:hover {
+            background: linear-gradient(180deg, #165a47 0%, #1a4d3e 100%);
+            box-shadow: 0 6px 16px rgba(26, 77, 62, 0.4);
+            transform: translateY(-1px);
+        }
+        .search-card button:active {
+            transform: translateY(0);
+        }
+        #results {
+            padding: 0 16px 24px;
+        }
+        table {
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            border-collapse: collapse;
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.15), 0 1px 0 rgba(255,255,255,0.5) inset;
+            border: 1px solid rgba(255,255,255,0.4);
+        }
+        th, td {
+            padding: 14px 16px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        th {
+            background: linear-gradient(135deg, #1a4d3e 0%, #165a47 100%);
+            color: #fff;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+        tr:hover td {
+            background: rgba(26, 77, 62, 0.04);
+        }
+        .bus-cards {
+            width: 90%;
+            max-width: 520px;
+            margin: 0 auto;
+            padding: 0 16px 24px;
+        }
+        .bus-card {
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 18px 20px;
+            margin-bottom: 14px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+            border: 1px solid rgba(0,0,0,0.06);
+            transition: all 0.3s ease;
+        }
+        
+        .bus-card:hover {
+            box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+            transform: translateY(-2px);
+        }
+        .bus-card-next {
+            background: linear-gradient(135deg, #1a4d3e 0%, #165a47 100%);
+            color: #fff;
+            border: none;
+            box-shadow: 0 6px 24px rgba(26, 77, 62, 0.4);
+            margin-bottom: 16px;
+        }
+        .bus-card-next .bus-card-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            opacity: 0.95;
+            margin-bottom: 4px;
+        }
+        .bus-card-next .bus-card-name,
+        .bus-card-next .bus-card-route,
+        .bus-card-next .bus-card-time {
+            color: #fff;
+        }
+        .bus-card-next .bus-here {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-top: 6px;
+            letter-spacing: 0.02em;
+        }
+        .bus-card-label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #1a4d3e;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            margin-bottom: 2px;
+        }
+        .bus-card-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #333;
+        }
+        .bus-card-route {
+            font-size: 0.9rem;
+            color: #555;
+            margin-top: 4px;
+        }
+        .bus-card-time {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #1a4d3e;
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .bus-card-next .bus-card-time {
+            color: #fff;
+        }
+        .bell-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 4px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            color: #666;
+            transition: color 0.2s ease, transform 0.2s ease;
+            border-radius: 4px;
+        }
+        .bell-btn:hover {
+            color: #1a4d3e;
+            transform: scale(1.1);
+        }
+        .bell-btn.active {
+            color: #ff9800;
+        }
+        .bus-card-next .bell-btn {
+            color: rgba(255, 255, 255, 0.8);
+        }
+        .bus-card-next .bell-btn:hover {
+            color: #fff;
+        }
+        .bus-card-next .bell-btn.active {
+            color: #ffd54f;
+        }
+        .tomorrow-label {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #1a4d3e;
+            background: rgba(26, 77, 62, 0.12);
+            padding: 4px 10px;
+            border-radius: 6px;
+            margin-top: 8px;
+        }
+        .bus-card-share {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 10px;
+            padding: 8px 14px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #1a4d3e;
+            background: rgba(26, 77, 62, 0.12);
+            border: 1px solid rgba(26, 77, 62, 0.3);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+        .bus-card-share:hover {
+            background: rgba(26, 77, 62, 0.2);
+        }
+        .bus-card-next .bus-card-share {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+        .bus-card-next .bus-card-share:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        .no-buses {
+            text-align: center;
+            padding: 24px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            max-width: 400px;
+            margin: 0 auto;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+            color: #555;
+            font-weight: 500;
+        }
+        footer {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 8px 6px;
+            text-align: center;
+            padding: 24px 16px;
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.6) 0%, rgba(26, 77, 62, 0.1) 100%);
+            color: rgba(255, 255, 255, 0.95);
+            margin-top: 40px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 500;
+            letter-spacing: 0.04em;
+        }
+        .footer-brand {
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            color: #fff;
+        }
+        .footer-credit {
+            color: rgba(255, 255, 255, 0.9);
+        }
+        .footer-credit .by-name {
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            color: #b8e0d2;
+        }
+        footer .footer-sep {
+            opacity: 0.6;
+            margin: 0 2px;
+        }
+        footer a {
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+            margin-left: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: color 0.2s ease;
+        }
+        footer a:hover {
+            text-decoration: underline;
+            color: #fff;
+        }
+        .feedback-btn {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, #1a4d3e 0%, #165a47 100%);
+            color: #fff;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(26, 77, 62, 0.5);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            z-index: 100;
+        }
+        .feedback-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 28px rgba(26, 77, 62, 0.6);
+        }
+        
+        .feedback-btn:active {
+            transform: scale(0.95);
+        }
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .modal-overlay.open {
+            display: flex;
+        }
+        .modal-content {
+            background: #fff;
+            border-radius: 16px;
+            max-width: 440px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .modal-header h2 {
+            margin: 0;
+            font-size: 1.25rem;
+            color: #1a4d3e;
+        }
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: #666;
+            cursor: pointer;
+            line-height: 1;
+            padding: 0 4px;
+        }
+        .modal-close:hover {
+            color: #333;
+        }
+        .feedback-form {
+            padding: 24px;
+        }
+        .feedback-form label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #444;
+            margin-bottom: 6px;
+        }
+        .feedback-form input,
+        .feedback-form textarea {
+            width: 100%;
+            padding: 11px 12px;
+            margin-bottom: 16px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: inherit;
+            transition: all 0.2s ease;
+        }
+        .feedback-form textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        .feedback-form input:focus,
+        .feedback-form textarea:focus {
+            outline: none;
+            border-color: #1a4d3e;
+            box-shadow: 0 0 0 3px rgba(26, 77, 62, 0.1);
+        }
+        .feedback-form .submit-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(180deg, #1a4d3e 0%, #165a47 100%);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .feedback-form .submit-btn:hover {
+            background: linear-gradient(180deg, #165a47 0%, #1a4d3e 100%);
+        }
+        .feedback-toast {
+            position: fixed;
+            bottom: 90px;
+            right: 24px;
+            background: #1a4d3e;
+            color: #fff;
+            padding: 12px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            z-index: 250;
+            font-size: 0.9rem;
+            display: none;
+        }
+        .feedback-toast.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .report-changes-btn {
+            position: fixed;
+            bottom: 90px;
+            right: 24px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, #c62828 0%, #d84a38 100%);
+            color: #fff;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(198, 40, 40, 0.5);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            z-index: 99;
+        }
+        .report-changes-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 28px rgba(198, 40, 40, 0.6);
+        }
+        
+        .report-changes-btn:active {
+            transform: scale(0.95);
+        }
+        .bus-changes-form label,
+        .bus-changes-form input,
+        .bus-changes-form select,
+        .bus-changes-form textarea {
+            display: block;
+            width: 100%;
+        }
+        .bus-changes-form label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #444;
+            margin-bottom: 6px;
+            margin-top: 14px;
+        }
+        .bus-changes-form label:first-of-type {
+            margin-top: 0;
+        }
+        .bus-changes-form input,
+        .bus-changes-form select,
+        .bus-changes-form textarea {
+            padding: 10px 12px;
+            margin-bottom: 2px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: inherit;
+        }
+        .bus-changes-form textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        .bus-changes-form input:focus,
+        .bus-changes-form select:focus,
+        .bus-changes-form textarea:focus {
+            outline: none;
+            border-color: #c62828;
+            box-shadow: 0 0 0 2px rgba(198, 40, 40, 0.15);
+        }
+        .bus-changes-form .submit-btn {
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            background: linear-gradient(180deg, #c62828 0%, #d84a38 100%);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .bus-changes-form .submit-btn:hover {
+            background: linear-gradient(180deg, #d84a38 0%, #c62828 100%);
+        }
+        .change-report-item {
+            background: #fff8f7;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 14px;
+            border-left: 4px solid #c62828;
+        }
+        .change-report-item .report-meta {
+            font-size: 0.75rem;
+            color: #666;
+            margin-bottom: 8px;
+        }
+        .change-report-item .report-type {
+            display: inline-block;
+            font-size: 0.75rem;
+            padding: 3px 8px;
+            background: #c62828;
+            color: #fff;
+            border-radius: 4px;
+            margin-right: 8px;
+            font-weight: 600;
+        }
+        .change-report-item .report-status {
+            display: inline-block;
+            font-size: 0.75rem;
+            padding: 3px 8px;
+            background: #ffc107;
+            color: #333;
+            border-radius: 4px;
+            margin-right: 8px;
+            font-weight: 600;
+        }
+        .change-report-item .report-status.resolved {
+            background: #4caf50;
+            color: #fff;
+        }
+        .change-report-item .report-details {
+            color: #333;
+            margin: 10px 0;
+            line-height: 1.5;
+        }
+        .change-report-item .report-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+        .change-report-item .report-actions button {
+            padding: 6px 12px;
+            font-size: 0.8rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            background: #1a4d3e;
+            color: #fff;
+            font-weight: 600;
+            transition: background 0.2s ease;
+        }
+        .change-report-item .report-actions button:hover {
+            background: #165a47;
+        }
+        .change-report-item .report-actions button.delete {
+            background: #c62828;
+        }
+        .change-report-item .report-actions button.delete:hover {
+            background: #b71c1c;
+        }
+        .changes-list {
+            padding: 24px;
+        }
+        .changes-list h3 {
+            margin: 0 0 16px 0;
+            color: #333;
+        }
+        .changes-list-empty {
+            color: #999;
+            text-align: center;
+            padding: 32px;
+        }
+        .admin-changes-list {
+            padding: 24px;
+        }
+        .admin-changes-list h3 {
+            margin: 0 0 16px 0;
+            color: #1a4d3e;
+        }
+        .admin-panel {
+            padding: 24px;
+        }
+        .admin-panel h3 {
+            margin: 0 0 20px 0;
+            color: #1a4d3e;
+            font-size: 1.4rem;
+            font-weight: 600;
+        }
+        .admin-panel h4 {
+            margin: 20px 0 16px 0;
+            color: #1a4d3e;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+        .admin-panel .feedback-item {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border-left: 4px solid #1a4d3e;
+            transition: all 0.2s ease;
+        }
+        
+        .admin-panel .feedback-item:hover {
+            background: #f0f2f5;
+        }
+        
+        .admin-panel .feedback-item .meta {
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        .admin-panel .feedback-item .message {
+            color: #333;
+            line-height: 1.5;
+            font-size: 0.9rem;
+        }
+        .admin-panel .empty {
+            color: #999;
+            text-align: center;
+            padding: 32px 24px;
+            font-size: 0.95rem;
+        }
+        .admin-password-form {
+            padding: 24px;
+        }
+        .admin-password-form input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        .admin-password-form button {
+            width: 100%;
+            padding: 12px;
+            background: #1a4d3e;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .admin-password-form .error {
+            color: #c62828;
+            font-size: 0.85rem;
+            margin-bottom: 12px;
+        }
+        .admin-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #eee;
+        }
+        .admin-tab-btn {
+            padding: 10px 16px;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.2s ease;
+        }
+        .admin-tab-btn.active {
+            color: #1a4d3e;
+            border-bottom-color: #1a4d3e;
+        }
+        .admin-tab-content {
+            display: none;
+        }
+        .admin-tab-content.active {
+            display: block;
+        }
+        .bus-form {
+            background: #f8f9fa;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+        .bus-form label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin: 12px 0 6px 0;
+            font-size: 0.9rem;
+        }
+        .bus-form input,
+        .bus-form select,
+        .bus-form textarea {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-family: inherit;
+        }
+        .bus-form textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+        .bus-form-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        .bus-form-buttons button {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        .bus-form-buttons .save-btn {
+            background: #1a4d3e;
+            color: #fff;
+        }
+        .bus-form-buttons .cancel-btn {
+            background: #ccc;
+            color: #333;
+        }
+        .bus-list-item {
+            background: #fff;
+            border: 1px solid #ddd;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .bus-list-item-info {
+            flex: 1;
+        }
+        .bus-list-item-info h4 {
+            margin: 0 0 4px 0;
+            color: #1a4d3e;
+            font-size: 0.95rem;
+        }
+        .bus-list-item-info p {
+            margin: 2px 0;
+            font-size: 0.85rem;
+            color: #666;
+        }
+        .bus-list-item-actions {
+            display: flex;
+            gap: 6px;
+        }
+        .bus-list-item-actions button {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .bus-list-item-actions .edit-btn {
+            background: #2196F3;
+            color: #fff;
+        }
+        .bus-list-item-actions .delete-btn {
+            background: #c62828;
+            color: #fff;
+        }
+        @media (max-width: 600px) {
+            * {
+                box-sizing: border-box;
+            }
+            
+            body {
+                padding: 0;
+                margin: 0;
+            }
+            
+            header {
+                padding: 20px 16px;
+            }
+            
+            .header-title {
+                font-size: 2rem;
+                margin: 0;
+            }
+            
+            .header-subtitle {
+                font-size: 0.75rem;
+                letter-spacing: 0.12em;
+                margin-top: 6px;
+            }
+            
+            .search-card {
+                width: 95%;
+                margin: 20px auto;
+                padding: 18px;
+                max-width: 100%;
+            }
+            
+            .search-card label {
+                font-size: 0.8rem;
+                margin: 12px 0 5px 0;
+            }
+            
+            .search-card select,
+            .search-card button {
+                font-size: 16px;
+                padding: 12px;
+            }
+            
+            .search-card button {
+                margin-top: 16px;
+                font-size: 15px;
+                padding: 13px;
+            }
+            
+            th, td {
+                font-size: 13px;
+                padding: 10px 8px;
+            }
+            
+            .bus-cards {
+                width: 95%;
+                max-width: 100%;
+                margin: 0 auto;
+                padding: 0 8px 20px;
+            }
+            
+            .bus-card {
+                padding: 14px 16px;
+                margin-bottom: 10px;
+                border-radius: 10px;
+            }
+            
+            .bus-card-name {
+                font-size: 1rem;
+            }
+            
+            .bus-card-route {
+                font-size: 0.85rem;
+            }
+            
+            .bus-card-time {
+                font-size: 0.95rem;
+            }
+            
+            .bus-card-label {
+                font-size: 0.65rem;
+            }
+            
+            .bus-card-share {
+                width: 100%;
+                padding: 10px 12px;
+                font-size: 0.8rem;
+                margin-top: 10px;
+            }
+            
+            .bell-btn {
+                font-size: 1rem;
+            }
+            
+            .tomorrow-label {
+                font-size: 0.7rem;
+                padding: 3px 8px;
+            }
+            
+            footer {
+                font-size: 0.85rem;
+                padding: 16px 12px;
+                gap: 4px 2px;
+            }
+            
+            footer a {
+                font-size: 0.8rem;
+                margin-left: 4px;
+            }
+            
+            .feedback-btn,
+            .report-changes-btn {
+                width: 50px;
+                height: 50px;
+                font-size: 22px;
+                bottom: 20px;
+                right: 16px;
+            }
+            
+            .report-changes-btn {
+                right: 16px;
+            }
+            
+            .feedback-btn[style*="bottom:156px"] {
+                bottom: 78px;
+            }
+            
+            .modal-content {
+                max-width: 95%;
+                width: 100%;
+                max-height: 90vh;
+                border-radius: 12px;
+            }
+            
+            .modal-header {
+                padding: 16px 18px;
+            }
+            
+            .modal-header h2 {
+                font-size: 1.1rem;
+            }
+            
+            .feedback-form,
+            .bus-changes-form,
+            .admin-password-form {
+                padding: 18px;
+            }
+            
+            .feedback-form label,
+            .bus-changes-form label,
+            .admin-password-form label {
+                font-size: 0.8rem;
+            }
+            
+            .feedback-form input,
+            .feedback-form textarea,
+            .bus-changes-form input,
+            .bus-changes-form select,
+            .bus-changes-form textarea,
+            .admin-password-form input {
+                font-size: 16px;
+                padding: 11px;
+            }
+            
+            .bus-form {
+                padding: 16px;
+                margin-bottom: 16px;
+            }
+            
+            .bus-form h4 {
+                font-size: 1rem;
+                margin: 0 0 12px 0;
+            }
+            
+            .bus-form label {
+                font-size: 0.8rem;
+                margin: 10px 0 5px 0;
+            }
+            
+            .bus-form input,
+            .bus-form select,
+            .bus-form textarea {
+                font-size: 16px;
+                padding: 10px;
+            }
+            
+            .bus-list-item {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 12px;
+                margin-bottom: 8px;
+            }
+            
+            .bus-list-item-info {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+            
+            .bus-list-item-info h4 {
+                font-size: 0.95rem;
+            }
+            
+            .bus-list-item-info p {
+                font-size: 0.8rem;
+                margin: 4px 0;
+            }
+            
+            .bus-list-item-actions {
+                width: 100%;
+                display: flex;
+                gap: 8px;
+            }
+            
+            .bus-list-item-actions button {
+                flex: 1;
+                padding: 8px 10px;
+                font-size: 0.75rem;
+            }
+            
+            .admin-tabs {
+                gap: 4px;
+                margin-bottom: 16px;
+                overflow-x: auto;
+                padding-bottom: 8px;
+            }
+            
+            .admin-tab-btn {
+                padding: 8px 12px;
+                font-size: 0.75rem;
+                white-space: nowrap;
+            }
+            
+            .admin-panel h3 {
+                font-size: 1rem;
+            }
+            
+            .admin-panel h4 {
+                font-size: 0.9rem;
+            }
+            
+            .feedback-item {
+                padding: 12px;
+                margin-bottom: 10px;
+            }
+            
+            .change-report-item {
+                padding: 12px;
+                margin-bottom: 10px;
+            }
+            
+            .no-buses {
+                padding: 20px 16px;
+                font-size: 0.9rem;
+                max-width: 90%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1 class="header-title">ಸ್ಮಾರ್ಟ್ ಬಂಟವಾಳ</h1>
+    <p class="header-subtitle">YOUR LOCAL BUS TRACKER</p>
+</header>
+
+<div class="search-card">
+    <label>From:</label>
+    <select id="from">
+        <option value="">Select departure...</option>
+    </select>
+
+    <label>To:</label>
+    <select id="to">
+        <option value="">Select arrival...</option>
+    </select>
+
+    <button onclick="searchRoute()">Show Buses</button>
+</div>
+
+<div id="results"></div>
+
+<footer>
+    <div class="footer-brand">SMART BANTWAL</div>
+    <span class="footer-sep">|</span>
+    <div class="footer-credit">Project built by <span class="by-name">MANVITH SB</span></div>
+    <a href="#" id="admin-link">Admin</a>
+</footer>
+
+<button type="button" class="report-changes-btn" onclick="openReportChangesModal()" title="Report bus route/name changes">⚠️</button>
+<button type="button" class="feedback-btn" onclick="openFeedbackModal()" title="Send feedback about buses">💬</button>
+<button type="button" class="feedback-btn" style="bottom:156px;" onclick="openMyReportsModal()" title="View your bus change reports">📋</button>
+
+<div id="feedback-modal" class="modal-overlay">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Bus feedback</h2>
+            <button type="button" class="modal-close" onclick="closeFeedbackModal()" aria-label="Close">&times;</button>
+        </div>
+        <form class="feedback-form" onsubmit="submitFeedback(event)">
+            <label for="fb-name">Your name (optional)</label>
+            <input type="text" id="fb-name" placeholder="e.g. Ramesh">
+            <label for="fb-contact">Email or phone (optional)</label>
+            <input type="text" id="fb-contact" placeholder="For follow-up">
+            <label for="fb-message">Your message about buses *</label>
+            <textarea id="fb-message" placeholder="e.g. Bus 123 was late on Route A today, or suggest a new route..." required></textarea>
+            <button type="submit" class="submit-btn">Submit feedback</button>
+        </form>
+    </div>
+</div>
+
+<div id="report-changes-modal" class="modal-overlay">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Report Bus Changes</h2>
+            <button type="button" class="modal-close" onclick="closeReportChangesModal()" aria-label="Close">&times;</button>
+        </div>
+        <div id="report-changes-content">
+            <form class="bus-changes-form" onsubmit="submitBusChange(event)">
+                <label for="rc-bus-name">Bus Name/Number *</label>
+                <input type="text" id="rc-bus-name" placeholder="e.g. Bantwal Express, Bus 123" required>
+                
+                <label for="rc-change-type">Type of Change *</label>
+                <select id="rc-change-type" required>
+                    <option value="">--Select--</option>
+                    <option value="route-timing">Route Timing Changed</option>
+                    <option value="bus-name">Bus Name Changed</option>
+                    <option value="other">Other Change</option>
+                </select>
+                
+                <label for="rc-details">Details of Change *</label>
+                <textarea id="rc-details" placeholder="Describe the change (e.g., new time is 6:30 AM instead of 6:00 AM)" required></textarea>
+                
+                <label for="rc-phone">Your Phone Number *</label>
+                <input type="tel" id="rc-phone" placeholder="e.g. 9876543210" required>
+                
+                <label for="rc-email">Your Email Address *</label>
+                <input type="email" id="rc-email" placeholder="e.g. user@example.com" required>
+                
+                <button type="submit" class="submit-btn">Submit Report</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div id="my-reports-modal" class="modal-overlay">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>My Bus Change Reports</h2>
+            <button type="button" class="modal-close" onclick="closeMyReportsModal()" aria-label="Close">&times;</button>
+        </div>
+        <div id="my-reports-content" class="changes-list">
+            <p class="changes-list-empty">Loading...</p>
+        </div>
+    </div>
+</div>
+
+<div id="admin-modal" class="modal-overlay">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Admin – View feedback</h2>
+            <button type="button" class="modal-close" onclick="closeAdminModal()" aria-label="Close">&times;</button>
+        </div>
+        <div id="admin-content">
+            <div class="admin-password-form">
+                <p style="margin:0 0 12px 0; color:#555;">Enter admin password to view user feedback.</p>
+                <input type="password" id="admin-password" placeholder="Password">
+                <p id="admin-error" class="error" style="display:none;"></p>
+                <button type="button" onclick="adminLogin()">View feedback</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="feedback-toast" class="feedback-toast">Thank you! Your feedback has been sent.</div>
+
+<script>
+var buses = [
+    // Bantwal → Mangalore
+    {id:1, name:"Bantwal Express", from:"Bantwal", to:"Mangalore", stops:["Bantwal","Mangalore"], timings:["06:00","07:30","09:00","10:30","12:00","14:00","16:00","18:00","19:30"]},
+    {id:2, name:"Coastal Cruiser", from:"Bantwal", to:"Mangalore", stops:["Bantwal","Mangalore"], timings:["06:45","08:15","11:00","13:30","15:00","17:00","18:45"]},
+    {id:3, name:"Mangalore Fast", from:"Bantwal", to:"Mangalore", stops:["Bantwal","Mangalore"], timings:["07:00","09:30","12:30","16:30","19:00"]},
+    {id:4, name:"City Link", from:"Bantwal", to:"Mangalore", stops:["Bantwal","Mangalore"], timings:["05:30","08:00","10:00","14:30","17:30","20:00"]},
+    {id:5, name:"DK Express", from:"Bantwal", to:"Mangalore", stops:["Bantwal","Mangalore"], timings:["07:15","11:15","15:15","18:30"]},
+    // Bantwal → BC Road
+    {id:6, name:"City Rider", from:"Bantwal", to:"BC Road", stops:["Bantwal","Melkar","BC Road"], timings:["06:30","08:00","09:30","11:00","12:30","14:00","15:30","17:00","18:30"]},
+    {id:7, name:"BC Road Local", from:"Bantwal", to:"BC Road", stops:["Bantwal","Melkar","BC Road"], timings:["07:00","08:45","10:30","13:00","16:00","18:00"]},
+    {id:8, name:"Highway Shuttle", from:"Bantwal", to:"BC Road", stops:["Bantwal","Melkar","BC Road"], timings:["06:00","09:00","12:00","15:00","18:00"]},
+    {id:9, name:"Quick Connect", from:"Bantwal", to:"BC Road", stops:["Bantwal","Melkar","BC Road"], timings:["07:30","10:00","14:30","17:30"]},
+    {id:10, name:"Bantwal BC Express", from:"Bantwal", to:"BC Road", stops:["Bantwal","Melkar","BC Road"], timings:["05:45","08:15","11:45","15:15","19:00"]},
+    // Bantwal → Vittal
+    {id:11, name:"Vittal Rider", from:"Bantwal", to:"Vittal", stops:["Bantwal","Vittal"], timings:["06:00","07:30","09:00","10:30","12:00","13:30","15:00","16:30","18:00"]},
+    {id:12, name:"South Route", from:"Bantwal", to:"Vittal", stops:["Bantwal","Vittal"], timings:["06:45","08:15","11:00","14:00","17:00","18:45"]},
+    {id:13, name:"Vittal Express", from:"Bantwal", to:"Vittal", stops:["Bantwal","Vittal"], timings:["07:00","09:30","12:00","15:30","19:00"]},
+    {id:14, name:"Coastal South", from:"Bantwal", to:"Vittal", stops:["Bantwal","Vittal"], timings:["05:30","08:00","10:30","13:00","16:00","18:30"]},
+    {id:15, name:"Vittal Local", from:"Bantwal", to:"Vittal", stops:["Bantwal","Vittal"], timings:["07:15","10:15","13:15","16:15","19:15"]},
+    // Mangalore → Bantwal
+    {id:16, name:"Bantwal Express", from:"Mangalore", to:"Bantwal", stops:["Mangalore","Bantwal"], timings:["06:30","08:00","09:30","11:00","12:30","14:00","15:30","17:00","18:30"]},
+    {id:17, name:"Return Cruiser", from:"Mangalore", to:"Bantwal", stops:["Mangalore","Bantwal"], timings:["07:15","09:45","12:15","14:45","17:15","19:00"]},
+    {id:18, name:"Mangalore Bantwal Fast", from:"Mangalore", to:"Bantwal", stops:["Mangalore","Bantwal"], timings:["06:00","08:30","11:00","13:30","16:00","18:30"]},
+    {id:19, name:"City Link Return", from:"Mangalore", to:"Bantwal", stops:["Mangalore","Bantwal"], timings:["06:45","09:15","12:45","15:15","18:45"]},
+    {id:20, name:"DK Express Return", from:"Mangalore", to:"Bantwal", stops:["Mangalore","Bantwal"], timings:["07:30","10:00","14:00","17:30"]},
+    // Mangalore → BC Road
+    {id:21, name:"BC Road Express", from:"Mangalore", to:"BC Road", stops:["Mangalore","Benjanapadav","BC Road"], timings:["06:00","07:30","09:00","10:30","12:00","14:00","16:00","18:00"]},
+    {id:22, name:"Highway Link", from:"Mangalore", to:"BC Road", stops:["Mangalore","Benjanapadav","BC Road"], timings:["06:45","09:15","11:45","14:15","17:00","19:30"]},
+    {id:23, name:"BC Road Shuttle", from:"Mangalore", to:"BC Road", stops:["Mangalore","Benjanapadav","BC Road"], timings:["07:00","10:00","13:00","16:00","18:30"]},
+    {id:24, name:"Coastal BC", from:"Mangalore", to:"BC Road", stops:["Mangalore","Benjanapadav","BC Road"], timings:["05:45","08:30","12:00","15:30","18:00"]},
+    {id:25, name:"Quick BC", from:"Mangalore", to:"BC Road", stops:["Mangalore","Benjanapadav","BC Road"], timings:["07:30","11:00","14:30","17:45"]},
+    // Mangalore → Vittal
+    {id:26, name:"Vittal Direct", from:"Mangalore", to:"Vittal", stops:["Mangalore","Vittal"], timings:["06:15","08:45","11:15","13:45","16:15","18:45"]},
+    {id:27, name:"South Express", from:"Mangalore", to:"Vittal", stops:["Mangalore","Vittal"], timings:["07:00","09:30","12:00","15:00","17:30"]},
+    {id:28, name:"Vittal Via BC", from:"Mangalore", to:"Vittal", stops:["Mangalore","Benjanapadav","Vittal"], timings:["06:30","10:00","13:30","17:00"]},
+    {id:29, name:"Coastal Vittal", from:"Mangalore", to:"Vittal", stops:["Mangalore","Vittal"], timings:["08:00","11:30","15:00","18:30"]},
+    {id:30, name:"Vittal Line", from:"Mangalore", to:"Vittal", stops:["Mangalore","Vittal"], timings:["07:45","12:15","16:45"]},
+    // BC Road → Bantwal
+    {id:31, name:"City Rider Return", from:"BC Road", to:"Bantwal", stops:["BC Road","Melkar","Bantwal"], timings:["06:15","07:45","09:15","10:45","12:15","13:45","15:15","16:45","18:15"]},
+    {id:32, name:"Bantwal Local", from:"BC Road", to:"Bantwal", stops:["BC Road","Melkar","Bantwal"], timings:["06:45","08:30","11:00","14:00","17:00","18:45"]},
+    {id:33, name:"Highway Shuttle Return", from:"BC Road", to:"Bantwal", stops:["BC Road","Melkar","Bantwal"], timings:["07:00","09:30","12:00","15:00","18:00"]},
+    {id:34, name:"BC Bantwal Express", from:"BC Road", to:"Bantwal", stops:["BC Road","Melkar","Bantwal"], timings:["05:30","08:00","11:30","15:00","18:30"]},
+    {id:35, name:"Quick Return", from:"BC Road", to:"Bantwal", stops:["BC Road","Melkar","Bantwal"], timings:["07:30","10:30","14:00","17:30"]},
+    // BC Road → Mangalore
+    {id:36, name:"Mangalore Express", from:"BC Road", to:"Mangalore", stops:["BC Road","Melkar","Benjanapadav","Mangalore"], timings:["06:00","07:30","09:00","10:30","12:00","14:00","16:00","18:00"]},
+    {id:37, name:"City Link BC", from:"BC Road", to:"Mangalore", stops:["BC Road","Melkar","Benjanapadav","Mangalore"], timings:["06:30","09:00","11:30","14:00","16:30","19:00"]},
+    {id:38, name:"Coastal Run", from:"BC Road", to:"Mangalore", stops:["BC Road","Melkar","Benjanapadav","Mangalore"], timings:["07:00","10:00","13:00","16:00","18:30"]},
+    {id:39, name:"BC Mangalore Fast", from:"BC Road", to:"Mangalore", stops:["BC Road","Melkar","Benjanapadav","Mangalore"], timings:["05:45","08:15","12:45","16:15","19:30"]},
+    {id:40, name:"Highway Express", from:"BC Road", to:"Mangalore", stops:["BC Road","Melkar","Benjanapadav","Mangalore"], timings:["07:15","11:00","14:45","18:15"]},
+    // BC Road → Vittal
+    {id:41, name:"Vittal Via Bantwal", from:"BC Road", to:"Vittal", stops:["BC Road","Melkar","Bantwal","Manchi","Vittal"], timings:["06:30","09:00","11:30","14:00","16:30","18:30"]},
+    {id:42, name:"South Shuttle", from:"BC Road", to:"Vittal", stops:["BC Road","Melkar","Manchi","Vittal"], timings:["07:00","10:00","13:00","16:00","19:00"]},
+    {id:43, name:"BC Vittal Link", from:"BC Road", to:"Vittal", stops:["BC Road","Melkar","Manchi","Vittal"], timings:["06:45","09:45","12:45","15:45","18:45"]},
+    {id:44, name:"Vittal Connect", from:"BC Road", to:"Vittal", stops:["BC Road","Melkar","Vittal"], timings:["08:00","11:00","14:00","17:00"]},
+    {id:45, name:"South Line", from:"BC Road", to:"Vittal", stops:["BC Road","Melkar","Vittal"], timings:["07:30","12:00","16:30"]},
+    // BC Road → Moodubidri (new route)
+    {id:61, name:"Moodubidri Local", from:"BC Road", to:"Moodubidri", stops:["BC Road","Melkar","Bantwal","Moodubidri"], timings:["07:00","10:00","13:00","16:00"]},
+    {id:62, name:"Moodubidri Express", from:"BC Road", to:"Moodubidri", stops:["BC Road","Melkar","Bantwal","Moodubidri"], timings:["06:30","09:30","12:30","15:30"]},
+    // BC Road → Vamadapadav (new route)
+    {id:63, name:"Vamadapadav Link", from:"BC Road", to:"Vamadapadav", stops:["BC Road","Benjanapadav","Vamadapadav"], timings:["06:45","09:45","12:45","15:45"]},
+    {id:64, name:"Vamadapadav Direct", from:"BC Road", to:"Vamadapadav", stops:["BC Road","Benjanapadav","Vamadapadav"], timings:["07:30","11:00","14:30","17:30"]},
+    // Vittal → Bantwal
+    {id:46, name:"Vittal Rider Return", from:"Vittal", to:"Bantwal", stops:["Vittal","Manchi","Bantwal"], timings:["06:00","07:30","09:00","10:30","12:00","13:30","15:00","16:30","18:00"]},
+    {id:47, name:"Bantwal South", from:"Vittal", to:"Bantwal", stops:["Vittal","Manchi","Bantwal"], timings:["06:45","08:15","11:00","14:00","17:00","18:45"]},
+    {id:48, name:"North Express", from:"Vittal", to:"Bantwal", stops:["Vittal","Manchi","Bantwal"], timings:["07:00","09:30","12:00","15:30","19:00"]},
+    {id:49, name:"Coastal North", from:"Vittal", to:"Bantwal", stops:["Vittal","Manchi","Bantwal"], timings:["05:30","08:00","10:30","13:00","16:00","18:30"]},
+    {id:50, name:"Vittal Bantwal Local", from:"Vittal", to:"Bantwal", stops:["Vittal","Manchi","Bantwal"], timings:["07:15","10:15","13:15","16:15","19:15"]},
+    // Vittal → Mangalore
+    {id:51, name:"Mangalore Direct", from:"Vittal", to:"Mangalore", stops:["Vittal","Mangalore"], timings:["06:15","08:45","11:15","13:45","16:15","18:45"]},
+    {id:52, name:"Coastal Express", from:"Vittal", to:"Mangalore", stops:["Vittal","Mangalore"], timings:["07:00","09:30","12:00","15:00","17:30"]},
+    {id:53, name:"Vittal Mangalore Fast", from:"Vittal", to:"Mangalore", stops:["Vittal","Mangalore"], timings:["06:30","10:00","13:30","17:00"]},
+    {id:54, name:"South North Link", from:"Vittal", to:"Mangalore", stops:["Vittal","Mangalore"], timings:["08:00","11:30","15:00","18:30"]},
+    {id:55, name:"Mangalore Line", from:"Vittal", to:"Mangalore", stops:["Vittal","Mangalore"], timings:["07:45","12:15","16:45"]},
+    // Vittal → BC Road
+    {id:56, name:"BC Road Direct", from:"Vittal", to:"BC Road", stops:["Vittal","Manchi","Melkar","BC Road"], timings:["06:30","09:00","11:30","14:00","16:30","18:30"]},
+    {id:57, name:"Highway Connect", from:"Vittal", to:"BC Road", stops:["Vittal","Manchi","Melkar","BC Road"], timings:["07:00","10:00","13:00","16:00","19:00"]},
+    {id:58, name:"Vittal BC Link", from:"Vittal", to:"BC Road", stops:["Vittal","Melkar","BC Road"], timings:["06:45","09:45","12:45","15:45","18:45"]},
+    {id:59, name:"North Shuttle", from:"Vittal", to:"BC Road", stops:["Vittal","Manchi","BC Road"], timings:["08:00","11:00","14:00","17:00"]},
+    {id:60, name:"BC Road Line", from:"Vittal", to:"BC Road", stops:["Vittal","Melkar","BC Road"], timings:["07:30","12:00","16:30"]}
+];
+
+function to12Hour(timeStr) {
+    const [hourStr, minute] = timeStr.split(":");
+    let hour = parseInt(hourStr, 10);
+    const ampm = hour >= 12 ? 'PM' : 'AM';
+    hour = hour % 12;
+    if (hour === 0) hour = 12;
+    return `${hour}:${minute} ${ampm}`;
+}
+
+function escapeHtmlAttr(s) {
+    if (!s) return '';
+    return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+}
+
+function shareBusWhatsApp(btn) {
+    var name = btn.getAttribute('data-name') || '';
+    var time = btn.getAttribute('data-time') || '';
+    var from = btn.getAttribute('data-from') || '';
+    var to = btn.getAttribute('data-to') || '';
+    var text = 'Bus: ' + name + '\nTime: ' + time + '\nRoute: ' + from + ' → ' + to;
+    window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+}
+
+const ALARMS_STORAGE_KEY = 'busAlarms';
+var alarmCheckInterval = null;
+
+function getAlarms() {
+    try {
+        return JSON.parse(localStorage.getItem(ALARMS_STORAGE_KEY) || '{}');
+    } catch (e) {
+        return {};
+    }
+}
+
+function saveAlarms(alarms) {
+    localStorage.setItem(ALARMS_STORAGE_KEY, JSON.stringify(alarms));
+}
+
+function isAlarmActive(key) {
+    var alarms = getAlarms();
+    return alarms.hasOwnProperty(key) && alarms[key] !== null;
+}
+
+function toggleBusAlarm(btn) {
+    var alarmKey = btn.getAttribute('data-alarm-key');
+    var busMinutes = parseInt(btn.getAttribute('data-bus-minutes'), 10);
+    var busName = btn.getAttribute('data-bus-name');
+    var route = btn.getAttribute('data-route');
+    var timeStr = btn.getAttribute('data-time');
+    var alarms = getAlarms();
+    if (isAlarmActive(alarmKey)) {
+        delete alarms[alarmKey];
+        btn.classList.remove('active');
+    } else {
+        var now = new Date();
+        var currentMinutes = now.getHours() * 60 + now.getMinutes();
+        var isTomorrow = busMinutes <= currentMinutes;
+        var alarmMinutes = busMinutes - 1;
+        if (alarmMinutes < 0) {
+            alarmMinutes = 23 * 60 + 59;
+            isTomorrow = false;
+        } else if (isTomorrow && alarmMinutes >= currentMinutes) {
+            isTomorrow = false;
+        }
+        alarms[alarmKey] = {
+            busMinutes: busMinutes,
+            alarmMinutes: alarmMinutes,
+            busName: busName,
+            route: route,
+            time: timeStr,
+            isTomorrow: isTomorrow
+        };
+        btn.classList.add('active');
+        requestNotificationPermission();
+    }
+    saveAlarms(alarms);
+    startAlarmChecker();
+}
+
+function requestNotificationPermission() {
+    if ('Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission();
+    }
+}
+
+function playBellSound() {
+    try {
+        var audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        var oscillator = audioContext.createOscillator();
+        var gainNode = audioContext.createGain();
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+        oscillator.frequency.value = 800;
+        oscillator.type = 'sine';
+        gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+        oscillator.start(audioContext.currentTime);
+        oscillator.stop(audioContext.currentTime + 0.5);
+        setTimeout(function() {
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.5);
+        }, 300);
+    } catch (e) {
+        console.log('Audio not available');
+    }
+}
+
+function triggerAlarm(alarmKey, alarmData) {
+    playBellSound();
+    if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification('Bus Alert', {
+            body: alarmData.busName + ' (' + alarmData.route + ') departs in 1 minute!',
+            icon: '🔔',
+            tag: alarmKey
+        });
+    }
+    var alarms = getAlarms();
+    delete alarms[alarmKey];
+    saveAlarms(alarms);
+    updateBellButtons();
+}
+
+function updateBellButtons() {
+    var alarms = getAlarms();
+    document.querySelectorAll('.bell-btn').forEach(function(btn) {
+        var key = btn.getAttribute('data-alarm-key');
+        if (key && alarms[key]) {
+            btn.classList.add('active');
+        } else {
+            btn.classList.remove('active');
+        }
+    });
+}
+
+function startAlarmChecker() {
+    if (alarmCheckInterval) return;
+    alarmCheckInterval = setInterval(function() {
+        var alarms = getAlarms();
+        var now = new Date();
+        var currentMinutes = now.getHours() * 60 + now.getMinutes();
+        var hasActiveAlarms = false;
+        for (var key in alarms) {
+            if (!alarms[key]) continue;
+            hasActiveAlarms = true;
+            var alarmData = alarms[key];
+            var alarmMinutes = alarmData.alarmMinutes;
+            var busMinutes = alarmData.busMinutes;
+            var isTomorrow = alarmData.isTomorrow || false;
+            if (!isTomorrow && alarmMinutes === currentMinutes) {
+                triggerAlarm(key, alarmData);
+            } else if (isTomorrow && currentMinutes === alarmMinutes && currentMinutes < busMinutes) {
+                triggerAlarm(key, alarmData);
+            }
+        }
+        if (!hasActiveAlarms && alarmCheckInterval) {
+            clearInterval(alarmCheckInterval);
+            alarmCheckInterval = null;
+        }
+    }, 5000);
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function() {
+        requestNotificationPermission();
+        startAlarmChecker();
+        populateLocationDropdowns();
+    });
+} else {
+    requestNotificationPermission();
+    startAlarmChecker();
+    populateLocationDropdowns();
+}
+
+function populateLocationDropdowns() {
+    const places = loadPlacesData();
+    const fromSelect = document.getElementById('from');
+    const toSelect = document.getElementById('to');
+    
+    places.forEach(place => {
+        const option1 = document.createElement('option');
+        option1.value = place;
+        option1.textContent = place;
+        fromSelect.appendChild(option1);
+        
+        const option2 = document.createElement('option');
+        option2.value = place;
+        option2.textContent = place;
+        toSelect.appendChild(option2);
+    });
+    
+    // Initialize buses from localStorage
+    buses = loadBusesData();
+}
+
+function searchRoute() {
+    const from = document.getElementById("from").value;
+    const to = document.getElementById("to").value;
+    const resultsDiv = document.getElementById("results");
+
+    if (!from || !to) {
+        resultsDiv.innerHTML = '<div class="no-buses">Please select both departure and arrival locations.</div>';
+        return;
+    }
+
+    if (from === to) {
+        resultsDiv.innerHTML = '<div class="no-buses">Please select different departure and arrival locations.</div>';
+        return;
+    }
+    
+    // Reload buses from localStorage to get latest data
+    buses = loadBusesData();
+    console.log('Search Route - From:', from, 'To:', to);
+    console.log('Available buses:', buses);
+    console.log('Total buses count:', buses.length);
+
+    const now = new Date();
+    const currentTime = now.getHours() * 60 + now.getMinutes();
+    const MINS_PER_DAY = 24 * 60;
+
+    var list = [];
+    buses.forEach(function(bus) {
+        // Check if the bus has both 'from' and 'to' in its stops
+        var fromIndex = bus.stops.indexOf(from);
+        var toIndex = bus.stops.indexOf(to);
+        
+        console.log('Bus:', bus.name, 'From:', from, 'Index:', fromIndex, 'To:', to, 'Index:', toIndex, 'Stops:', bus.stops);
+        
+        // Bus must have both stops and 'from' must come before 'to'
+        if (fromIndex === -1 || toIndex === -1 || fromIndex >= toIndex) return;
+        
+        bus.timings.forEach(function(time) {
+            var parts = time.split(":");
+            var busMinutes = parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
+            if (busMinutes > currentTime) {
+                list.push({ bus: bus, time: time, minutes: busMinutes, isTomorrow: false });
+            } else {
+                list.push({ bus: bus, time: time, minutes: busMinutes, isTomorrow: true });
+            }
+        });
+    });
+
+    list.sort(function(a, b) {
+        if (a.isTomorrow !== b.isTomorrow) return a.isTomorrow ? 1 : -1;
+        return a.minutes - b.minutes;
+    });
+
+    if (list.length === 0) {
+        resultsDiv.innerHTML = '<div class="no-buses">No upcoming buses found for this route. Try a different time or route.</div>';
+        return;
+    }
+
+    var html = '<div class="bus-cards">';
+    list.forEach(function(item, index) {
+        var isNext = index === 0;
+        var timeStr = to12Hour(item.time);
+        var busIsHere = isNext && !item.isTomorrow && (currentTime >= item.minutes - 5 && currentTime <= item.minutes + 15);
+        var cardClass = isNext ? 'bus-card bus-card-next' : 'bus-card';
+        html += '<div class="' + cardClass + '">';
+        if (isNext) {
+            html += '<div class="bus-card-label">Next bus</div>';
+        }
+        html += '<div class="bus-card-name">' + item.bus.name + '</div>';
+        html += '<div class="bus-card-route">' + from + ' → ' + to + '</div>';
+        var alarmKey = item.bus.id + '-' + item.time;
+        var isAlarmSet = isAlarmActive(alarmKey);
+        if (busIsHere) {
+            html += '<div class="bus-card-time bus-here">The bus is here<button type="button" class="bell-btn' + (isAlarmSet ? ' active' : '') + '" onclick="toggleBusAlarm(this)" data-alarm-key="' + escapeHtmlAttr(alarmKey) + '" data-bus-minutes="' + item.minutes + '" data-bus-name="' + escapeHtmlAttr(item.bus.name) + '" data-route="' + escapeHtmlAttr(from) + ' → ' + escapeHtmlAttr(to) + '" data-time="' + escapeHtmlAttr(item.time) + '" title="Set alarm 1 min before">🔔</button></div>';
+        } else {
+            html += '<div class="bus-card-time">' + timeStr + '<button type="button" class="bell-btn' + (isAlarmSet ? ' active' : '') + '" onclick="toggleBusAlarm(this)" data-alarm-key="' + escapeHtmlAttr(alarmKey) + '" data-bus-minutes="' + item.minutes + '" data-bus-name="' + escapeHtmlAttr(item.bus.name) + '" data-route="' + escapeHtmlAttr(from) + ' → ' + escapeHtmlAttr(to) + '" data-time="' + escapeHtmlAttr(item.time) + '" title="Set alarm 1 min before">🔔</button></div>';
+        }
+        if (item.isTomorrow) {
+            html += '<div class="tomorrow-label">Tomorrow</div>';
+        }
+        var shareTime = busIsHere ? 'The bus is here' : timeStr;
+        html += '<button type="button" class="bus-card-share" onclick="shareBusWhatsApp(this)" data-name="' + escapeHtmlAttr(item.bus.name) + '" data-time="' + escapeHtmlAttr(shareTime) + '" data-from="' + escapeHtmlAttr(from) + '" data-to="' + escapeHtmlAttr(to) + '">Share on WhatsApp</button>';
+        html += '</div>';
+    });
+    html += '</div>';
+    resultsDiv.innerHTML = html;
+}
+
+const FEEDBACK_STORAGE_KEY = 'smartBantwalFeedback';
+const BUS_CHANGES_STORAGE_KEY = 'smartBantwalBusChanges';
+const USER_ID_STORAGE_KEY = 'smartBantwalUserId';
+const ADMIN_PASSWORD = 'manvith@2007';
+const BUSES_STORAGE_KEY = 'smartBantwalBuses';
+const PLACES_STORAGE_KEY = 'smartBantwalPlaces';
+
+// Generate or retrieve unique user ID
+function getUserId() {
+    let userId = localStorage.getItem(USER_ID_STORAGE_KEY);
+    if (!userId) {
+        userId = 'user_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        localStorage.setItem(USER_ID_STORAGE_KEY, userId);
+    }
+    return userId;
+}
+
+// Load buses from localStorage or use defaults
+function loadBusesData() {
+    const stored = localStorage.getItem(BUSES_STORAGE_KEY);
+    if (stored) {
+        return JSON.parse(stored);
+    }
+    return buses;
+}
+
+// Save buses to localStorage
+function saveBusesData(busData) {
+    localStorage.setItem(BUSES_STORAGE_KEY, JSON.stringify(busData));
+    buses = busData;
+}
+
+// Get next available bus ID
+function getNextBusId() {
+    const allBuses = loadBusesData();
+    const maxId = Math.max(...allBuses.map(b => b.id), 0);
+    return maxId + 1;
+}
+
+// Get default places
+function getDefaultPlaces() {
+    return ['Bantwal', 'BC Road', 'Benjanapadav', 'Mangalore', 'Melkar', 'Vittal', 'Manchi', 'Moodubidri', 'Vamadapadav'];
+}
+
+// Load places from localStorage or use defaults
+function loadPlacesData() {
+    const stored = localStorage.getItem(PLACES_STORAGE_KEY);
+    if (stored) {
+        return JSON.parse(stored);
+    }
+    return getDefaultPlaces();
+}
+
+// Save places to localStorage
+function savePlacesData(places) {
+    localStorage.setItem(PLACES_STORAGE_KEY, JSON.stringify(places));
+}
+
+// Add a new place
+function addNewPlace() {
+    const placeName = prompt('Enter new place name:');
+    if (!placeName || !placeName.trim()) return;
+    
+    let places = loadPlacesData();
+    const newPlace = placeName.trim();
+    
+    if (places.includes(newPlace)) {
+        alert('This place already exists!');
+        return;
+    }
+    
+    places.push(newPlace);
+    places.sort();
+    savePlacesData(places);
+    
+    const toast = document.getElementById('feedback-toast');
+    toast.textContent = '✓ Place "' + newPlace + '" added successfully!';
+    toast.classList.add('show');
+    setTimeout(function() { toast.classList.remove('show'); }, 3000);
+    
+    // Refresh admin panel
+    adminLogin();
+}
+
+function openFeedbackModal() {
+    document.getElementById('feedback-modal').classList.add('open');
+    document.getElementById('fb-message').focus();
+}
+function closeFeedbackModal() {
+    document.getElementById('feedback-modal').classList.remove('open');
+    document.getElementById('fb-name').value = '';
+    document.getElementById('fb-contact').value = '';
+    document.getElementById('fb-message').value = '';
+}
+function submitFeedback(e) {
+    e.preventDefault();
+    const name = document.getElementById('fb-name').value.trim();
+    const contact = document.getElementById('fb-contact').value.trim();
+    const message = document.getElementById('fb-message').value.trim();
+    if (!message) return;
+    const list = JSON.parse(localStorage.getItem(FEEDBACK_STORAGE_KEY) || '[]');
+    list.push({
+        name: name || 'Anonymous',
+        contact: contact || '',
+        message: message,
+        time: new Date().toISOString()
+    });
+    localStorage.setItem(FEEDBACK_STORAGE_KEY, JSON.stringify(list));
+    closeFeedbackModal();
+    const toast = document.getElementById('feedback-toast');
+    toast.classList.add('show');
+    setTimeout(function() { toast.classList.remove('show'); }, 3000);
+}
+function getFeedbackList() {
+    return JSON.parse(localStorage.getItem(FEEDBACK_STORAGE_KEY) || '[]');
+}
+
+document.getElementById('admin-link').addEventListener('click', function(e) {
+    e.preventDefault();
+    document.getElementById('admin-modal').classList.add('open');
+    document.getElementById('admin-password').value = '';
+    document.getElementById('admin-error').style.display = 'none';
+    document.getElementById('admin-content').innerHTML = `
+        <div class="admin-password-form">
+            <p style="margin:0 0 12px 0; color:#555;">Enter admin password to view user feedback.</p>
+            <input type="password" id="admin-password" placeholder="Password">
+            <p id="admin-error" class="error" style="display:none;"></p>
+            <button type="button" onclick="adminLogin()">View feedback</button>
+        </div>`;
+});
+
+function adminLogin() {
+    const pass = document.getElementById('admin-password').value;
+    const errEl = document.getElementById('admin-error');
+    if (pass !== ADMIN_PASSWORD) {
+        errEl.textContent = 'Incorrect password.';
+        errEl.style.display = 'block';
+        return;
+    }
+    const list = getFeedbackList();
+    let html = '<div class="admin-panel"><h3>All user feedback</h3>';
+    if (list.length === 0) {
+        html += '<p class="empty">No feedback submitted yet.</p>';
+    } else {
+        list.slice().reverse().forEach(function(item) {
+            const date = new Date(item.time);
+            const dateStr = date.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+            html += '<div class="feedback-item">';
+            html += '<div class="meta">' + escapeHtml(item.name);
+            if (item.contact) html += ' · ' + escapeHtml(item.contact);
+            html += ' · ' + dateStr + '</div>';
+            html += '<div class="message">' + escapeHtml(item.message) + '</div>';
+            html += '</div>';
+        });
+    }
+    html += '</div>';
+    document.getElementById('admin-content').innerHTML = html;
+}
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+function closeAdminModal() {
+    document.getElementById('admin-modal').classList.remove('open');
+}
+
+// ===== BUS CHANGES REPORT FUNCTIONS =====
+function openReportChangesModal() {
+    document.getElementById('report-changes-modal').classList.add('open');
+    document.getElementById('rc-bus-name').focus();
+}
+
+function closeReportChangesModal() {
+    document.getElementById('report-changes-modal').classList.remove('open');
+    document.getElementById('rc-bus-name').value = '';
+    document.getElementById('rc-change-type').value = '';
+    document.getElementById('rc-details').value = '';
+    document.getElementById('rc-phone').value = '';
+    document.getElementById('rc-email').value = '';
+}
+
+function submitBusChange(e) {
+    e.preventDefault();
+    
+    const busName = document.getElementById('rc-bus-name').value.trim();
+    const changeType = document.getElementById('rc-change-type').value;
+    const details = document.getElementById('rc-details').value.trim();
+    const phone = document.getElementById('rc-phone').value.trim();
+    const email = document.getElementById('rc-email').value.trim();
+    
+    if (!busName || !changeType || !details || !phone || !email) {
+        alert('Please fill all fields');
+        return;
+    }
+    
+    const userId = getUserId();
+    const changes = JSON.parse(localStorage.getItem(BUS_CHANGES_STORAGE_KEY) || '[]');
+    
+    changes.push({
+        id: 'change_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
+        userId: userId,
+        busName: busName,
+        changeType: changeType,
+        details: details,
+        phone: phone,
+        email: email,
+        status: 'pending',
+        submittedAt: new Date().toISOString(),
+        adminNotes: ''
+    });
+    
+    localStorage.setItem(BUS_CHANGES_STORAGE_KEY, JSON.stringify(changes));
+    closeReportChangesModal();
+    
+    const toast = document.getElementById('feedback-toast');
+    toast.textContent = '✓ Report submitted! Admin will contact you at ' + email + ' or ' + phone;
+    toast.classList.add('show');
+    setTimeout(function() { toast.classList.remove('show'); }, 4000);
+}
+
+function openMyReportsModal() {
+    document.getElementById('my-reports-modal').classList.add('open');
+    loadMyBusReports();
+}
+
+function closeMyReportsModal() {
+    document.getElementById('my-reports-modal').classList.remove('open');
+}
+
+function loadMyBusReports() {
+    const userId = getUserId();
+    const allChanges = JSON.parse(localStorage.getItem(BUS_CHANGES_STORAGE_KEY) || '[]');
+    const myChanges = allChanges.filter(function(change) {
+        return change.userId === userId;
+    }).reverse();
+    
+    const contentDiv = document.getElementById('my-reports-content');
+    
+    if (myChanges.length === 0) {
+        contentDiv.innerHTML = '<p class="changes-list-empty">No reports submitted yet.</p>';
+        return;
+    }
+    
+    let html = '<h3>Your Submitted Reports</h3>';
+    myChanges.forEach(function(change) {
+        const date = new Date(change.submittedAt);
+        const dateStr = date.toLocaleString('en-IN', { dateStyle: 'short', timeStyle: 'short' });
+        const typeLabel = change.changeType === 'route-timing' ? 'Route Timing' : 
+                         change.changeType === 'bus-name' ? 'Bus Name' : 'Other';
+        const statusLabel = change.status === 'pending' ? 'Pending' : 'Resolved';
+        const statusClass = change.status === 'pending' ? '' : 'resolved';
+        
+        html += '<div class="change-report-item">';
+        html += '<div class="report-meta">' + dateStr + '</div>';
+        html += '<div><span class="report-type">' + typeLabel + '</span>';
+        html += '<span class="report-status ' + statusClass + '">' + statusLabel + '</span></div>';
+        html += '<div class="report-details">';
+        html += '<strong>' + escapeHtml(change.busName) + '</strong><br>';
+        html += '<small>' + escapeHtml(change.details) + '</small>';
+        if (change.adminNotes) {
+            html += '<div style="margin-top:8px; padding-top:8px; border-top:1px solid #ddd; color:#c62828;"><strong>Admin Note:</strong> ' + escapeHtml(change.adminNotes) + '</div>';
+        }
+        html += '</div>';
+        html += '<div class="report-actions">';
+        if (change.status !== 'resolved') {
+            html += '<button type="button" onclick="editBusReport(\'' + escapeHtmlAttr(change.id) + '\')">Edit</button>';
+        }
+        html += '<button type="button" class="delete" onclick="deleteBusReport(\'' + escapeHtmlAttr(change.id) + '\')">Delete</button>';
+        html += '</div>';
+        html += '</div>';
+    });
+    
+    contentDiv.innerHTML = html;
+}
+
+function editBusReport(reportId) {
+    const allChanges = JSON.parse(localStorage.getItem(BUS_CHANGES_STORAGE_KEY) || '[]');
+    const change = allChanges.find(function(c) { return c.id === reportId; });
+    
+    if (!change) return;
+    
+    document.getElementById('rc-bus-name').value = change.busName;
+    document.getElementById('rc-change-type').value = change.changeType;
+    document.getElementById('rc-details').value = change.details;
+    document.getElementById('rc-phone').value = change.phone;
+    document.getElementById('rc-email').value = change.email;
+    
+    // Update the form to edit mode
+    const form = document.querySelector('.bus-changes-form');
+    form.onsubmit = function(e) {
+        e.preventDefault();
+        
+        const busName = document.getElementById('rc-bus-name').value.trim();
+        const changeType = document.getElementById('rc-change-type').value;
+        const details = document.getElementById('rc-details').value.trim();
+        const phone = document.getElementById('rc-phone').value.trim();
+        const email = document.getElementById('rc-email').value.trim();
+        
+        const updatedChanges = allChanges.map(function(c) {
+            if (c.id === reportId) {
+                return Object.assign({}, c, {
+                    busName: busName,
+                    changeType: changeType,
+                    details: details,
+                    phone: phone,
+                    email: email,
+                    updatedAt: new Date().toISOString()
+                });
+            }
+            return c;
+        });
+        
+        localStorage.setItem(BUS_CHANGES_STORAGE_KEY, JSON.stringify(updatedChanges));
+        closeReportChangesModal();
+        loadMyBusReports();
+        
+        const toast = document.getElementById('feedback-toast');
+        toast.textContent = '✓ Report updated successfully!';
+        toast.classList.add('show');
+        setTimeout(function() { toast.classList.remove('show'); }, 3000);
+    };
+    
+    closeMyReportsModal();
+    openReportChangesModal();
+}
+
+function deleteBusReport(reportId) {
+    if (!confirm('Are you sure you want to delete this report?')) return;
+    
+    const allChanges = JSON.parse(localStorage.getItem(BUS_CHANGES_STORAGE_KEY) || '[]');
+    const filtered = allChanges.filter(function(c) { return c.id !== reportId; });
+    localStorage.setItem(BUS_CHANGES_STORAGE_KEY, JSON.stringify(filtered));
+    
+    loadMyBusReports();
+    
+    const toast = document.getElementById('feedback-toast');
+    toast.textContent = '✓ Report deleted!';
+    toast.classList.add('show');
+    setTimeout(function() { toast.classList.remove('show'); }, 2000);
+}
+
+// Update admin modal to include bus changes
+document.getElementById('admin-link').addEventListener('click', function(e) {
+    e.preventDefault();
+    document.getElementById('admin-modal').classList.add('open');
+    document.getElementById('admin-password').value = '';
+    document.getElementById('admin-error').style.display = 'none';
+    document.getElementById('admin-content').innerHTML = `
+        <div class="admin-password-form">
+            <p style="margin:0 0 12px 0; color:#555;">Enter admin password to view reports.</p>
+            <input type="password" id="admin-password" placeholder="Password">
+            <p id="admin-error" class="error" style="display:none;"></p>
+            <button type="button" onclick="adminLogin()">View All Reports</button>
+        </div>`;
+});
+
+function adminLogin() {
+    const pass = document.getElementById('admin-password').value;
+    const errEl = document.getElementById('admin-error');
+    if (pass !== ADMIN_PASSWORD) {
+        errEl.textContent = 'Incorrect password.';
+        errEl.style.display = 'block';
+        return;
+    }
+    
+    const feedback = getFeedbackList();
+    const busChanges = JSON.parse(localStorage.getItem(BUS_CHANGES_STORAGE_KEY) || '[]');
+    const allBuses = loadBusesData();
+    const places = loadPlacesData();
+    
+    let html = `<div class="admin-panel">
+        <h3>🛠️ Admin Dashboard</h3>
+        <div class="admin-tabs">
+            <button type="button" class="admin-tab-btn active" onclick="switchAdminTab('buses')">🚌 Buses (${allBuses.length})</button>
+            <button type="button" class="admin-tab-btn" onclick="switchAdminTab('places')">📍 Places (${places.length})</button>
+            <button type="button" class="admin-tab-btn" onclick="switchAdminTab('reports')">🚨 Reports (${busChanges.length})</button>
+            <button type="button" class="admin-tab-btn" onclick="switchAdminTab('feedback')">💬 Feedback (${feedback.length})</button>
+        </div>`;
+    
+    // Buses Tab
+    html += `<div id="buses-tab" class="admin-tab-content active">
+        <div id="bus-form-container"></div>
+        <div id="bus-list-container"></div>
+    </div>`;
+    
+    // Places Tab
+    html += `<div id="places-tab" class="admin-tab-content">
+        <div id="places-container"></div>
+    </div>`;
+    
+    // Bus Changes Reports Tab
+    html += `<div id="reports-tab" class="admin-tab-content">
+        <div id="reports-container"></div>
+    </div>`;
+    
+    // Feedback Tab
+    html += `<div id="feedback-tab" class="admin-tab-content">
+        <div id="feedback-container"></div>
+    </div>`;
+    
+    html += '</div>';
+    
+    document.getElementById('admin-content').innerHTML = html;
+    
+    // Load bus form and list
+    renderBusForm();
+    renderBusList();
+    
+    // Load places
+    renderPlacesList();
+    
+    // Load reports
+    renderBusReports();
+    
+    // Load feedback
+    renderFeedbackList();
+}
+
+function renderPlacesList() {
+    const places = loadPlacesData();
+    const defaultPlaces = getDefaultPlaces();
+    
+    let html = `<h4>Manage Places (${places.length})</h4>
+        <p style="font-size:0.9rem; color:#666; margin-bottom:16px;">Add new locations for bus routes. Default places cannot be deleted.</p>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:20px;">`;
+    
+    places.forEach(place => {
+        const isDefault = defaultPlaces.includes(place);
+        html += `<div style="background:#f0f0f0; padding:10px 12px; border-radius:6px; display:flex; align-items:center; gap:8px; border:1px solid #ddd;">
+            <span>${place}</span>
+            ${!isDefault ? `<button type="button" onclick="deletePlace('${escapeHtmlAttr(place)}')" style="background:none; border:none; color:#c62828; cursor:pointer; font-size:1.2rem; padding:0; line-height:1;">×</button>` : '<span style="font-size:0.75rem; color:#999;">(default)</span>'}
+        </div>`;
+    });
+    
+    html += `</div>
+        <button type="button" onclick="addNewPlace()" style="width:100%; padding:12px; background:#4caf50; color:#fff; border:none; border-radius:6px; cursor:pointer; font-weight:600; font-size:0.95rem;">+ Add New Place</button>`;
+    
+    document.getElementById('places-container').innerHTML = html;
+}
+
+function deletePlace(place) {
+    if (!confirm('Delete "' + place + '"? This cannot be undone.')) return;
+    
+    let places = loadPlacesData();
+    places = places.filter(p => p !== place);
+    savePlacesData(places);
+    
+    const toast = document.getElementById('feedback-toast');
+    toast.textContent = '✓ Place deleted successfully!';
+    toast.classList.add('show');
+    setTimeout(function() { toast.classList.remove('show'); }, 3000);
+    
+    renderPlacesList();
+}
+
+function switchAdminTab(tab) {
+    // Hide all tabs
+    document.querySelectorAll('.admin-tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.admin-tab-btn').forEach(el => el.classList.remove('active'));
+    
+    // Show selected tab
+    document.getElementById(tab + '-tab').classList.add('active');
+    event.target.classList.add('active');
+}
+
+function renderBusForm(busId = null) {
+    const allBuses = loadBusesData();
+    const bus = busId ? allBuses.find(b => b.id == busId) : null;
+    const places = loadPlacesData();
+    
+    // Create place options
+    let placeOptions = '<option value="">--Select--</option>';
+    places.forEach(place => {
+        placeOptions += `<option ${bus && bus.from === place ? 'selected' : ''}>${place}</option>`;
+    });
+    
+    let placeOptionsTo = '<option value="">--Select--</option>';
+    places.forEach(place => {
+        placeOptionsTo += `<option ${bus && bus.to === place ? 'selected' : ''}>${place}</option>`;
+    });
+    
+    // Create stops options
+    let stopsOptions = '<option value="">--Select--</option>';
+    places.forEach(place => {
+        stopsOptions += `<option>${place}</option>`;
+    });
+    
+    // Create hour and minute options (12-hour format)
+    let hourOptions = '';
+    for (let h = 1; h <= 12; h++) {
+        const hStr = h.toString().padStart(2, '0');
+        hourOptions += `<option value="${hStr}">${hStr}</option>`;
+    }
+    
+    let minuteOptions = '';
+    for (let m = 0; m < 60; m += 5) {
+        const mStr = m.toString().padStart(2, '0');
+        minuteOptions += `<option value="${mStr}">${mStr}</option>`;
+    }
+    
+    let ampmOptions = '<option value="AM">AM</option><option value="PM">PM</option>';
+    
+    const timingsHtml = bus ? bus.timings.map((timing, idx) => {
+        const [h24, m] = timing.split(':');
+        const hour24 = parseInt(h24);
+        let hour12 = hour24 % 12;
+        if (hour12 === 0) hour12 = 12;
+        const ampm = hour24 < 12 ? 'AM' : 'PM';
+        const hStr = hour12.toString().padStart(2, '0');
+        
+        let hourOpts = '';
+        for (let hh = 1; hh <= 12; hh++) {
+            const hhStr = hh.toString().padStart(2, '0');
+            hourOpts += `<option value="${hhStr}" ${hhStr === hStr ? 'selected' : ''}>${hhStr}</option>`;
+        }
+        let minuteOpts = '';
+        for (let mm = 0; mm < 60; mm += 5) {
+            const mmStr = mm.toString().padStart(2, '0');
+            minuteOpts += `<option value="${mmStr}" ${mmStr === m ? 'selected' : ''}>${mmStr}</option>`;
+        }
+        let ampmOpts = `<option value="AM" ${ampm === 'AM' ? 'selected' : ''}>AM</option><option value="PM" ${ampm === 'PM' ? 'selected' : ''}>PM</option>`;
+        
+        return `<div style="display:flex; gap:8px; margin-bottom:8px; align-items:center;">
+            <select class="timing-hour" data-timing-idx="${idx}">
+                ${hourOpts}
+            </select>
+            <span>:</span>
+            <select class="timing-minute" data-timing-idx="${idx}">
+                ${minuteOpts}
+            </select>
+            <select class="timing-ampm" data-timing-idx="${idx}">
+                ${ampmOpts}
+            </select>
+            <button type="button" onclick="removeTimingRow(${idx})" style="padding:6px 10px; background:#c62828; color:#fff; border:none; border-radius:4px; cursor:pointer; font-size:0.8rem;">Remove</button>
+        </div>`;
+    }).join('') : '';
+    
+    let html = `<div class="bus-form">
+        <h4>${bus ? '✏️ Edit Bus' : '➕ Add New Bus'}</h4>
+        <label>Bus Name/Number *</label>
+        <input type="text" id="bus-name" placeholder="e.g. Bantwal Express" value="${bus ? escapeHtml(bus.name) : ''}">
+        
+        <label>From (Departure) *</label>
+        <div style="display:flex; gap:8px;">
+            <select id="bus-from" style="flex:1;">
+                ${placeOptions}
+            </select>
+            <button type="button" onclick="addNewPlace()" style="padding:10px 12px; background:#4caf50; color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:0.8rem; font-weight:600;">+ Add Place</button>
+        </div>
+        
+        <label>To (Arrival) *</label>
+        <div style="display:flex; gap:8px;">
+            <select id="bus-to" style="flex:1;">
+                ${placeOptionsTo}
+            </select>
+        </div>
+
+        <label>Via (Stops - Select from list)</label>
+        <div id="stops-container" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+            ${bus ? bus.stops.map(stop => `<div class="stop-item" style="background:#1a4d3e; color:#fff; padding:6px 12px; border-radius:6px; display:flex; align-items:center; gap:6px;">
+                ${stop}
+                <button type="button" class="remove-stop-btn" data-stop="${escapeHtmlAttr(stop)}" style="background:none; border:none; color:#fff; cursor:pointer; font-size:1rem; padding:0; line-height:1;">×</button>
+            </div>`).join('') : ''}
+        </div>
+        <select id="add-stops" onchange="addStopToList(this.value, '${bus ? bus.id : 'new'}')">
+            ${stopsOptions}
+        </select>
+        
+        <label>Timings (12-hour format with AM/PM)</label>
+        <div id="timings-container" style="background:#f0f0f0; padding:12px; border-radius:6px; margin-bottom:12px;">
+            ${timingsHtml}
+            <button type="button" onclick="addTimingRow()" style="width:100%; padding:10px; background:#1a4d3e; color:#fff; border:none; border-radius:6px; cursor:pointer; font-weight:600; margin-top:8px;">+ Add Timing</button>
+        </div>
+        
+        <div class="bus-form-buttons">
+            <button type="button" class="save-btn" onclick="saveBusData(${bus ? bus.id : 'null'}, '${bus ? 'edit' : 'add'}')">${bus ? 'Update Bus' : 'Add Bus'}</button>
+            <button type="button" class="cancel-btn" onclick="cancelBusForm()">Cancel</button>
+        </div>
+    </div>`;
+    
+    document.getElementById('bus-form-container').innerHTML = html;
+    
+    // Add event listeners to remove stop buttons
+    setTimeout(function() {
+        const removeButtons = document.querySelectorAll('.remove-stop-btn');
+        removeButtons.forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.target.closest('div').remove();
+            });
+        });
+    }, 0);
+}
+
+function addTimingRow() {
+    const container = document.getElementById('timings-container');
+    const existingTimings = container.querySelectorAll('[data-timing-idx]');
+    const timingIndices = Array.from(existingTimings)
+        .map(el => parseInt(el.getAttribute('data-timing-idx')))
+        .filter((v, i, a) => a.indexOf(v) === i);
+    const newIdx = Math.max(...timingIndices, -1) + 1;
+    
+    let hourOptions = '';
+    for (let h = 1; h <= 12; h++) {
+        hourOptions += `<option value="${h.toString().padStart(2, '0')}">${h.toString().padStart(2, '0')}</option>`;
+    }
+    
+    let minuteOptions = '<option value="00" selected>00</option>';
+    for (let m = 5; m < 60; m += 5) {
+        minuteOptions += `<option value="${m.toString().padStart(2, '0')}">${m.toString().padStart(2, '0')}</option>`;
+    }
+    
+    const html = `<div style="display:flex; gap:8px; margin-bottom:8px; align-items:center;">
+        <select class="timing-hour" data-timing-idx="${newIdx}">
+            <option value="09" selected>09</option>
+            ${hourOptions}
+        </select>
+        <span>:</span>
+        <select class="timing-minute" data-timing-idx="${newIdx}">
+            ${minuteOptions}
+        </select>
+        <select class="timing-ampm" data-timing-idx="${newIdx}">
+            <option value="AM" selected>AM</option>
+            <option value="PM">PM</option>
+        </select>
+        <button type="button" onclick="removeTimingRow(${newIdx})" style="padding:6px 10px; background:#c62828; color:#fff; border:none; border-radius:4px; cursor:pointer; font-size:0.8rem;">Remove</button>
+    </div>`;
+    
+    const newDiv = document.createElement('div');
+    newDiv.innerHTML = html;
+    container.insertBefore(newDiv.firstElementChild, container.querySelector('button'));
+}
+
+function removeTimingRow(idx) {
+    const allSelects = document.querySelectorAll(`[data-timing-idx="${idx}"]`);
+    allSelects.forEach(select => {
+        const parentDiv = select.closest('div');
+        if (parentDiv) {
+            parentDiv.remove();
+        }
+    });
+}
+
+function addStopToList(stop, busId) {
+    if (!stop) return;
+    
+    const container = document.getElementById('stops-container');
+    
+    // Check if stop already exists by looking at data-stop attributes
+    const existingButtons = container.querySelectorAll('.remove-stop-btn');
+    const existingStops = Array.from(existingButtons).map(btn => btn.getAttribute('data-stop'));
+    
+    if (existingStops.includes(stop)) {
+        alert('This stop is already added!');
+        document.getElementById('add-stops').value = '';
+        return;
+    }
+    
+    const html = `<div style="background:#1a4d3e; color:#fff; padding:6px 12px; border-radius:6px; display:flex; align-items:center; gap:6px;">
+        ${stop}
+        <button type="button" class="remove-stop-btn" data-stop="${escapeHtmlAttr(stop)}" style="background:none; border:none; color:#fff; cursor:pointer; font-size:1rem; padding:0; line-height:1;">×</button>
+    </div>`;
+    
+    const div = document.createElement('div');
+    div.innerHTML = html;
+    const newDiv = div.firstElementChild;
+    
+    // Add event listener to the remove button
+    newDiv.querySelector('.remove-stop-btn').addEventListener('click', function() {
+        newDiv.remove();
+    });
+    
+    container.appendChild(newDiv);
+    document.getElementById('add-stops').value = '';
+}
+
+function removeStop(stop, busId) {
+    // This function is kept for backward compatibility but the actual removal
+    // is handled by the event listener in addStopToList
+    if (event && event.target) {
+        event.target.closest('div').remove();
+    }
+}
+
+function cancelBusForm() {
+    document.getElementById('bus-form-container').innerHTML = '';
+}
+
+function saveBusData(busId, mode) {
+    const name = document.getElementById('bus-name').value.trim();
+    const from = document.getElementById('bus-from').value.trim();
+    const to = document.getElementById('bus-to').value.trim();
+    
+    if (!name || !from || !to) {
+        alert('Please fill Bus Name, From, and To fields');
+        return;
+    }
+    
+    // Get stops from the container - read from data-stop attribute of buttons
+    const stopsContainer = document.getElementById('stops-container');
+    const removeButtons = stopsContainer.querySelectorAll('.remove-stop-btn');
+    const manualStops = Array.from(removeButtons).map(btn => btn.getAttribute('data-stop')).filter(s => s);
+    
+    // Build the stops array - ensure from is first and to is last
+    let stops = [];
+    
+    // Add 'from' as first stop if not already there
+    if (!manualStops.includes(from)) {
+        stops.push(from);
+    }
+    
+    // Add all manually selected stops (via points)
+    manualStops.forEach(stop => {
+        if (stop !== from && stop !== to && !stops.includes(stop)) {
+            stops.push(stop);
+        }
+    });
+    
+    // Add 'to' as last stop if not already there
+    if (!manualStops.includes(to) || !stops.includes(to)) {
+        stops.push(to);
+    }
+    
+    console.log('Stops after processing:', stops, 'From:', from, 'To:', to, 'Manual Stops:', manualStops);
+    
+    // Get timings from hour/minute/ampm dropdowns and convert to 24-hour format
+    const timingsByIdx = {};
+    const hourSelects = document.querySelectorAll('.timing-hour');
+    const minuteSelects = document.querySelectorAll('.timing-minute');
+    const ampmSelects = document.querySelectorAll('.timing-ampm');
+    
+    hourSelects.forEach(hourSelect => {
+        const idx = hourSelect.getAttribute('data-timing-idx');
+        if (!timingsByIdx[idx]) {
+            timingsByIdx[idx] = {};
+        }
+        timingsByIdx[idx].hour = hourSelect.value;
+    });
+    
+    minuteSelects.forEach(minuteSelect => {
+        const idx = minuteSelect.getAttribute('data-timing-idx');
+        if (!timingsByIdx[idx]) {
+            timingsByIdx[idx] = {};
+        }
+        timingsByIdx[idx].minute = minuteSelect.value;
+    });
+    
+    ampmSelects.forEach(ampmSelect => {
+        const idx = ampmSelect.getAttribute('data-timing-idx');
+        if (!timingsByIdx[idx]) {
+            timingsByIdx[idx] = {};
+        }
+        timingsByIdx[idx].ampm = ampmSelect.value;
+    });
+    
+    const timingsArray = [];
+    for (let idx in timingsByIdx) {
+        const data = timingsByIdx[idx];
+        if (data.hour !== undefined && data.minute !== undefined && data.ampm !== undefined) {
+            // Convert 12-hour to 24-hour format
+            let hour24 = parseInt(data.hour);
+            if (data.ampm === 'AM') {
+                if (hour24 === 12) hour24 = 0; // 12 AM = 00:00
+            } else {
+                if (hour24 !== 12) hour24 += 12; // 1-11 PM = 13-23
+            }
+            timingsArray.push(hour24.toString().padStart(2, '0') + ':' + data.minute);
+        }
+    }
+    
+    // Sort timings
+    timingsArray.sort();
+    
+    if (timingsArray.length === 0) {
+        alert('Please add at least one timing');
+        return;
+    }
+    
+    let allBuses = loadBusesData();
+    const isAddMode = mode === 'add' || (busId === 'null' || busId === null);
+    
+    console.log('Saving bus:', { name, from, to, stops, timingsArray, isAddMode });
+    
+    if (!isAddMode) {
+        // Edit existing bus
+        const index = allBuses.findIndex(b => b.id == busId);
+        if (index !== -1) {
+            allBuses[index] = {
+                id: parseInt(busId),
+                name: name,
+                from: from,
+                to: to,
+                stops: stops,
+                timings: timingsArray
+            };
+        }
+    } else {
+        // Add new bus
+        const newId = getNextBusId();
+        allBuses.push({
+            id: newId,
+            name: name,
+            from: from,
+            to: to,
+            stops: stops,
+            timings: timingsArray
+        });
+    }
+    
+    console.log('All buses after save:', allBuses);
+    saveBusesData(allBuses);
+    cancelBusForm();
+    renderBusList();
+    
+    const toast = document.getElementById('feedback-toast');
+    toast.textContent = '✓ Bus ' + (isAddMode ? 'added' : 'updated') + ' successfully!';
+    toast.classList.add('show');
+    setTimeout(function() { toast.classList.remove('show'); }, 3000);
+}
+
+function convertTo12Hour(time24) {
+    const [h24str, m] = time24.split(':');
+    const h24 = parseInt(h24str);
+    let h12 = h24 % 12;
+    if (h12 === 0) h12 = 12;
+    const ampm = h24 < 12 ? 'AM' : 'PM';
+    return h12.toString().padStart(2, '0') + ':' + m + ' ' + ampm;
+}
+
+function renderBusList() {
+    const allBuses = loadBusesData();
+    let html = '<h4>All Buses (' + allBuses.length + ')</h4>';
+    
+    if (allBuses.length === 0) {
+        html += '<p class="empty">No buses available.</p>';
+    } else {
+        allBuses.forEach(function(bus) {
+            const timingsDisplay = bus.timings.slice(0, 3).map(t => convertTo12Hour(t)).join(', ') + 
+                                   (bus.timings.length > 3 ? ' +' + (bus.timings.length - 3) : '');
+            html += `<div class="bus-list-item">
+                <div class="bus-list-item-info">
+                    <h4>${escapeHtml(bus.name)}</h4>
+                    <p><strong>${escapeHtml(bus.from)} → ${escapeHtml(bus.to)}</strong></p>
+                    <p><small>Via: ${escapeHtml(bus.stops.join(' → '))}</small></p>
+                    <p><small>Timings: ${timingsDisplay}</small></p>
+                </div>
+                <div class="bus-list-item-actions">
+                    <button type="button" class="edit-btn" onclick="renderBusForm(${bus.id})">Edit</button>
+                    <button type="button" class="delete-btn" onclick="deleteBus(${bus.id})">Delete</button>
+                </div>
+            </div>`;
+        });
+    }
+    
+    document.getElementById('bus-list-container').innerHTML = html;
+}
+
+function deleteBus(busId) {
+    if (!confirm('Are you sure you want to delete this bus?')) return;
+    
+    let allBuses = loadBusesData();
+    allBuses = allBuses.filter(b => b.id !== busId);
+    saveBusesData(allBuses);
+    renderBusList();
+    
+    const toast = document.getElementById('feedback-toast');
+    toast.textContent = '✓ Bus deleted successfully!';
+    toast.classList.add('show');
+    setTimeout(function() { toast.classList.remove('show'); }, 3000);
+}
+
+function renderBusReports() {
+    const busChanges = JSON.parse(localStorage.getItem(BUS_CHANGES_STORAGE_KEY) || '[]');
+    let html = '<h4>Bus Change Reports (' + busChanges.length + ')</h4>';
+    
+    if (busChanges.length === 0) {
+        html += '<p class="empty">No bus change reports submitted.</p>';
+    } else {
+        busChanges.slice().reverse().forEach(function(item) {
+            const date = new Date(item.submittedAt);
+            const dateStr = date.toLocaleString('en-IN', { dateStyle: 'short', timeStyle: 'short' });
+            const typeLabel = item.changeType === 'route-timing' ? 'Route Timing' : 
+                             item.changeType === 'bus-name' ? 'Bus Name' : 'Other';
+            const statusLabel = item.status === 'pending' ? 'Pending' : 'Resolved';
+            
+            html += '<div class="feedback-item">';
+            html += '<div class="meta" style="font-weight:600; color:#c62828;">' + typeLabel + '</div>';
+            html += '<div class="meta">' + escapeHtml(item.busName) + ' | ' + dateStr + '</div>';
+            html += '<div class="meta">📞 ' + escapeHtml(item.phone) + ' | 📧 ' + escapeHtml(item.email) + ' | Status: <strong>' + statusLabel + '</strong></div>';
+            html += '<div class="message" style="margin:8px 0;">' + escapeHtml(item.details) + '</div>';
+            if (item.adminNotes) {
+                html += '<div style="padding:8px; background:#fff9c4; border-radius:4px; color:#333;">📝 Admin Note: ' + escapeHtml(item.adminNotes) + '</div>';
+            }
+            html += '<div style="margin-top:8px; display:flex; gap:6px;">';
+            html += '<input type="text" placeholder="Add admin note..." id="note_' + escapeHtmlAttr(item.id) + '" value="' + escapeHtmlAttr(item.adminNotes || '') + '" style="flex:1; padding:6px; border:1px solid #ddd; border-radius:4px; font-size:0.85rem;">';
+            html += '<button type="button" onclick="updateBusReportStatus(\'' + escapeHtmlAttr(item.id) + '\', \'toggle\')" style="padding:6px 12px; background:#4caf50; color:#fff; border:none; border-radius:4px; cursor:pointer; font-size:0.8rem;">' + (item.status === 'pending' ? 'Resolve' : 'Reopen') + '</button>';
+            html += '<button type="button" onclick="saveBusReportNote(\'' + escapeHtmlAttr(item.id) + '\')" style="padding:6px 12px; background:#1a4d3e; color:#fff; border:none; border-radius:4px; cursor:pointer; font-size:0.8rem;">Save Note</button>';
+            html += '</div>';
+            html += '</div>';
+        });
+    }
+    
+    document.getElementById('reports-container').innerHTML = html;
+}
+
+function renderFeedbackList() {
+    const feedback = getFeedbackList();
+    let html = '<h4>User Feedback (' + feedback.length + ')</h4>';
+    
+    if (feedback.length === 0) {
+        html += '<p class="empty">No feedback submitted yet.</p>';
+    } else {
+        feedback.slice().reverse().forEach(function(item) {
+            const date = new Date(item.time);
+            const dateStr = date.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+            html += '<div class="feedback-item">';
+            html += '<div class="meta">' + escapeHtml(item.name);
+            if (item.contact) html += ' · ' + escapeHtml(item.contact);
+            html += ' · ' + dateStr + '</div>';
+            html += '<div class="message">' + escapeHtml(item.message) + '</div>';
+            html += '</div>';
+        });
+    }
+    
+    document.getElementById('feedback-container').innerHTML = html;
+}
+
+function updateBusReportStatus(reportId, action) {
+    const allChanges = JSON.parse(localStorage.getItem(BUS_CHANGES_STORAGE_KEY) || '[]');
+    const change = allChanges.find(function(c) { return c.id === reportId; });
+    
+    if (!change) return;
+    
+    if (action === 'toggle') {
+        change.status = change.status === 'pending' ? 'resolved' : 'pending';
+        localStorage.setItem(BUS_CHANGES_STORAGE_KEY, JSON.stringify(allChanges));
+        adminLogin();
+    }
+}
+
+function saveBusReportNote(reportId) {
+    const note = document.getElementById('note_' + reportId).value.trim();
+    const allChanges = JSON.parse(localStorage.getItem(BUS_CHANGES_STORAGE_KEY) || '[]');
+    
+    const updated = allChanges.map(function(c) {
+        if (c.id === reportId) {
+            return Object.assign({}, c, { adminNotes: note });
+        }
+        return c;
+    });
+    
+    localStorage.setItem(BUS_CHANGES_STORAGE_KEY, JSON.stringify(updated));
+    adminLogin();
+}
+</script>
+
+</body>
+</html>
